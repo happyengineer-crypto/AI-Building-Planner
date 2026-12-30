@@ -1,66 +1,77 @@
 # AI Building Planner
 
-AI-powered building planning system that analyzes plot dimensions, asks intelligent questions about the user's requirements, applies location-specific building regulations, and generates optimized architectural floor plans with CAD/DXF output.
+AI-powered architectural planning SaaS workbench that turns requirements and natural-language prompts (English / Roman Urdu) into optimized **2D floor plans** and **AutoCAD-ready `.dxf` drawings** for **Houses**, **Bungalows**, and **Commercial Plazas** — supporting **sq ft**, **Marla** (`225` and `272.25` sq ft/Marla), **sq yd (Gaz)**, **m²**, and **Kanal** units.
 
-## Vision
+## Features
 
-The goal of this project is to build an AI architectural planning assistant that can:
+- **3 Building Modes**
+  - **House** (3, 5, 7, 10 Marla, 120 sq yd & custom sizes): Car porch, drawing room, stair lobby, TV lounge, kitchen, bedrooms, attached baths, servant room, front/rear setbacks.
+  - **Bungalow / Villa** (1 Kanal, 2 Kanal, 240 sq yd & custom sizes): Front & rear garden lawns, driveway, covered car porch, grand foyer, formal drawing & dining, family lounge, master suites with attached baths, study, servant quarter.
+  - **Commercial Plaza** (4 Marla mini plaza, 10 Marla, 5,000 sq ft corner plaza & custom sizes): Optional basement parking with structural column grid, ground-floor shops & arcade corridor, elevator + staircase core, upper-floor offices / apartments / retail.
+- **Units Supported Everywhere**
+  - Linear plot input: **`ft`**, **`m`**, **`yd / gaz`**
+  - Area display & DXF title block: **`sq ft`**, **`Marla`** (`225` or `272.25` sq ft/Marla), **`sq yd (Gaz)`**, **`m²`**, **`Kanal`**
+- **City Building Regulations & Feasibility**
+  - Indicative rules for **Karachi (SBCA)**, **Lahore (LDA)**, **Islamabad (CDA)**, **Rawalpindi (RDA)**, and **General/Custom** — setbacks, ground coverage, FAR, storey check, and geometry overlap validation.
+- **Real AutoCAD `.DXF` Export**
+  - Layered ASCII DXF (`AC1009` / R12) compatible with AutoCAD 2000–2026, AutoCAD LT, DraftSight, LibreCAD, QCAD, FreeCAD, Autodesk Viewer, and `ezdxf`.
+  - Layers: `PLOT_BOUNDARY`, `SETBACKS` (dashed), `WALLS` (double-line), `COLUMNS`, `DOORS` (swing arcs / shutters), `WINDOWS`, `STAIRS` / `LIFT`, `FURNITURE`, `DIMENSIONS`, `TEXT`, and `TITLE_BLOCK`.
+  - Export **all floors side-by-side** or the **active floor only**.
+- **Interactive CAD Web App**
+  - Natural-language **AI Prompt Bar** (English & Roman Urdu, works out of the box with zero API keys).
+  - Guided **AI Q&A Interview** modal (`/requirements/next-question`).
+  - Live **pan & zoom SVG viewer**, **Drafting Paper / Blueprint Blue** theme toggle, layer toggles, room hover inspection, click-to-highlight room schedule, **SVG / Print export**, and browser **Saved Plans**.
 
-- Analyze plot dimensions and shape
-- Understand road direction and site orientation
-- Ask intelligent, adaptive questions
-- Suggest suitable room arrangements based on the plot
-- Identify the applicable building authority and regulations
-- Apply building rules and planning constraints
-- Check whether the requested requirements are feasible
-- Generate optimized floor-plan layouts
-- Generate dimensioned CAD/DXF drawings
-- Support future DWG and AutoCAD integration
-- Allow users to modify designs through natural-language instructions
+## Quick Start
 
-## Planned Architecture
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
 
-User Input
-→ AI Requirement Interview
-→ Location & Jurisdiction Detection
-→ Building Regulation Engine
-→ Feasibility Analysis
-→ Space Planning Engine
-→ Geometry Engine
-→ CAD/DXF Generator
-→ AutoCAD/DWG Integration
+Open `http://localhost:8000` in your browser.
 
-## Initial MVP
+## Run Tests
 
-The first prototype will focus on:
+```bash
+python3 -m unittest discover -s tests -v
+```
 
-- Residential buildings
-- Rectangular plots
-- Karachi, Pakistan
-- Plot dimensions
-- Adaptive AI questioning
-- Building-rule validation
-- 2D floor-plan generation
-- DXF/PDF output
+## API Endpoints
 
-## Future Features
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/presets` | Plot presets, cities, area units, Marla standards |
+| `POST` | `/plot/analyze` | Plot area (`sq ft`, `Marla`, `sq yd`, `Kanal`), perimeter, setbacks |
+| `POST` | `/requirements/next-question` | Adaptive Roman Urdu/English requirement interview |
+| `POST` | `/ai/interpret-prompt` | Parse prompt into structured project settings |
+| `POST` | `/project/generate` | Generate full 2D geometry, feasibility checks & schedule |
+| `POST` | `/project/analyze` | Backward-compatible analysis + full blueprint payload |
+| `POST` | `/project/export/dxf` | Stream downloadable AutoCAD `.dxf` file |
 
-- Multiple cities and jurisdictions
-- Commercial buildings
-- Plazas
-- Apartments
-- Electrical layouts
-- Plumbing layouts
-- Preliminary structural planning
-- 3D visualization
-- AutoCAD integration
-- Professional architect/engineer workflow
-- Project and revision management
+## Architecture
 
-## Important Principle
+```text
+AI-Building-Planner/
+├── backend/
+│   ├── main.py              # FastAPI app + static frontend serving
+│   ├── models.py            # Pydantic request/geometry models
+│   ├── units.py             # ft / m / sq ft / Marla / sq yd / Kanal conversions
+│   ├── regulations.py       # City bylaws (SBCA, LDA, CDA, RDA) & feasibility checks
+│   ├── question_engine.py   # Adaptive requirement interview
+│   ├── prompt_parser.py     # Roman Urdu + English NLP parser (+ optional LLM hook)
+│   ├── geometry_engine.py   # Parametric 2D layout & overlap validator
+│   ├── dxf_generator.py     # Layered AutoCAD DXF generator
+│   └── planning_engine.py   # Unified planning pipeline
+├── frontend/
+│   ├── index.html           # SaaS CAD workbench UI
+│   ├── styles.css           # Daylight studio + Blueprint design system
+│   └── app.js               # Interactive SVG CAD renderer & exports
+└── tests/
+    └── test_planner.py      # Unit tests for units, parser, geometry, and DXF
+```
 
-AI-generated designs must be validated against structured building rules and geometric constraints. The AI must not invent building regulations or blindly generate a design that violates known constraints.
+## Important Disclaimer
 
-## Status
-
-🚧 Early development
+All generated floor plans and city bylaw values are **indicative concept-planning drafts**. Final drawings for construction or authority approval (SBCA / LDA / CDA / RDA) must be verified and stamped by a licensed architect and structural engineer.

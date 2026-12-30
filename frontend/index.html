@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Building Planner — House, Bungalow &amp; Plaza AutoCAD Map Generator</title>
+  <meta name="description" content="AI-powered architectural planning SaaS to design houses, bungalows, and commercial plazas in sq ft, Marla, and sq yd with live 2D CAD preview and AutoCAD DXF export." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="1.5" />
+            <path d="M3 12h10M13 3v18M13 15h8" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">AI Building Planner</span>
+          <span class="brand-sub">AutoCAD DXF Workbench</span>
+        </div>
+      </div>
+      <div class="topbar-divider"></div>
+      <input id="projectNameInput" class="project-name-input" type="text" value="5 Marla Modern House" aria-label="Project Name" />
+    </div>
+
+    <div class="topbar-center">
+      <div class="unit-switcher" role="group" aria-label="Area Display Unit">
+        <button class="unit-btn active" data-unit="sqft" type="button">sq ft</button>
+        <button class="unit-btn" data-unit="marla" type="button">Marla</button>
+        <button class="unit-btn" data-unit="sqyd" type="button">sq yd</button>
+        <button class="unit-btn" data-unit="sqm" type="button">m²</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="openInterviewBtn" class="btn btn-ghost btn-sm" type="button" title="Guided Requirement Interview">
+        AI Q&amp;A
+      </button>
+      <button id="openSavedBtn" class="btn btn-sm" type="button">
+        Saved Plans
+      </button>
+      <button id="openGuideBtn" class="btn btn-sm" type="button">
+        AutoCAD Guide
+      </button>
+      <button id="exportDxfTopBtn" class="btn btn-primary btn-sm" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+        </svg>
+        Export .DXF
+      </button>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <!-- Left Control Rail -->
+    <aside class="pane-left" aria-label="Project Configuration">
+      <section class="pane-section">
+        <div class="section-header">
+          <h2 class="section-title">AI Prompt (English / Roman Urdu)</h2>
+        </div>
+        <div class="prompt-box">
+          <textarea id="aiPromptInput" class="prompt-input" placeholder="Misal: 5 marla ghar 2 floor 3 bedroom parking Lahore&#10;ya: 2500 sq ft plaza 4 floors 6 shops basement lift"></textarea>
+          <div class="prompt-examples">
+            <button type="button" class="example-chip" data-prompt="5 marla ghar 2 floor 3 bedroom parking Lahore">5 Marla House</button>
+            <button type="button" class="example-chip" data-prompt="4500 sq ft 1 kanal bungalow 5 bedroom lawn servant Islamabad">1 Kanal Bungalow</button>
+            <button type="button" class="example-chip" data-prompt="2400 sq ft commercial plaza 4 floors 6 shops basement lift Karachi">Commercial Plaza</button>
+          </div>
+          <button id="applyPromptBtn" class="btn btn-sm" type="button">Apply Prompt &amp; Generate</button>
+          <div id="promptFeedback" class="prompt-feedback"></div>
+        </div>
+      </section>
+
+      <section class="pane-section">
+        <div class="section-header">
+          <h2 class="section-title">Building Type</h2>
+        </div>
+        <div class="type-tabs" role="tablist">
+          <button class="type-tab active" data-type="house" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M9 21V12h6v9"/></svg>
+            House
+          </button>
+          <button class="type-tab" data-type="bungalow" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12l10-7 10 7"/><path d="M4 11v9h16v-9"/><path d="M2 20h20M9 20v-5h6v5"/></svg>
+            Bungalow
+          </button>
+          <button class="type-tab" data-type="plaza" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-3h4v3"/></svg>
+            Plaza
+          </button>
+        </div>
+      </section>
+
+      <section class="pane-section">
+        <div class="section-header">
+          <h2 class="section-title">Quick Plot Presets</h2>
+        </div>
+        <div id="presetsContainer" class="presets-list"></div>
+      </section>
+
+      <section class="pane-section">
+        <div class="section-header">
+          <h2 class="section-title">Plot Size &amp; Units</h2>
+        </div>
+        <div class="form-grid-3">
+          <div class="field field-mono">
+            <label for="plotWidthInput">Front Width</label>
+            <input id="plotWidthInput" type="number" step="0.5" min="10" max="500" value="25" />
+          </div>
+          <div class="field field-mono">
+            <label for="plotLengthInput">Depth / Len</label>
+            <input id="plotLengthInput" type="number" step="0.5" min="15" max="500" value="45" />
+          </div>
+          <div class="field">
+            <label for="linearUnitSelect">Linear Unit</label>
+            <select id="linearUnitSelect">
+              <option value="ft">ft</option>
+              <option value="m">m</option>
+              <option value="yd">yd / gaz</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2" style="margin-top:8px">
+          <div class="field">
+            <label for="marlaStandardSelect">Marla Standard</label>
+            <select id="marlaStandardSelect">
+              <option value="225">225 sq ft / Marla</option>
+              <option value="272.25">272.25 sq ft / Marla</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="citySelect">City / Bylaws</label>
+            <select id="citySelect">
+              <option value="Karachi">Karachi (SBCA)</option>
+              <option value="Lahore" selected>Lahore (LDA)</option>
+              <option value="Islamabad">Islamabad (CDA)</option>
+              <option value="Rawalpindi">Rawalpindi (RDA)</option>
+              <option value="General">General / Custom</option>
+            </select>
+          </div>
+        </div>
+        <div class="live-area-strip">
+          <div class="area-pill">
+            <span id="liveAreaSqft" class="area-val">1,125</span>
+            <span class="area-lbl">sq ft</span>
+          </div>
+          <div class="area-pill">
+            <span id="liveAreaMarla" class="area-val">5.00</span>
+            <span class="area-lbl">Marla</span>
+          </div>
+          <div class="area-pill">
+            <span id="liveAreaSqyd" class="area-val">125</span>
+            <span class="area-lbl">sq yd / Gaz</span>
+          </div>
+        </div>
+        <label class="check-row">
+          <input id="cornerPlotCheck" type="checkbox" />
+          Corner Plot (extra side setback)
+        </label>
+      </section>
+
+      <section class="pane-section">
+        <div class="section-header">
+          <h2 class="section-title">Floors &amp; Spaces</h2>
+        </div>
+        <div class="form-grid-2">
+          <div class="field field-mono">
+            <label for="floorsInput">Floors (G+N)</label>
+            <input id="floorsInput" type="number" min="1" max="10" value="2" />
+          </div>
+          <div class="field field-mono">
+            <label for="parkingInput">Car Parking</label>
+            <input id="parkingInput" type="number" min="0" max="20" value="1" />
+          </div>
+        </div>
+
+        <div id="residentialFields">
+          <div class="form-grid-3" style="margin-top:8px">
+            <div class="field field-mono">
+              <label for="bedroomsInput">Bedrooms</label>
+              <input id="bedroomsInput" type="number" min="0" max="15" value="3" />
+            </div>
+            <div class="field field-mono">
+              <label for="bathroomsInput">Baths</label>
+              <input id="bathroomsInput" type="number" min="0" max="20" value="3" />
+            </div>
+            <div class="field field-mono">
+              <label for="kitchenInput">Kitchens</label>
+              <input id="kitchenInput" type="number" min="0" max="5" value="2" />
+            </div>
+          </div>
+          <label class="check-row">
+            <input id="drawingCheck" type="checkbox" checked />
+            Drawing Room (front guest access)
+          </label>
+          <label class="check-row">
+            <input id="servantCheck" type="checkbox" />
+            Servant Room
+          </label>
+          <label class="check-row">
+            <input id="lawnCheck" type="checkbox" />
+            Front &amp; Rear Lawn (ideal for Bungalows)
+          </label>
+        </div>
+
+        <div id="plazaFields" class="hidden">
+          <div class="form-grid-2" style="margin-top:8px">
+            <div class="field field-mono">
+              <label for="shopsInput">Shops (Ground)</label>
+              <input id="shopsInput" type="number" min="2" max="24" value="6" />
+            </div>
+            <div class="field field-mono">
+              <label for="officesInput">Units / Upper Flr</label>
+              <input id="officesInput" type="number" min="2" max="20" value="6" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label for="plazaUpperSelect">Upper Floor Use</label>
+            <select id="plazaUpperSelect">
+              <option value="offices">Commercial Offices</option>
+              <option value="apartments">Residential Apartments</option>
+              <option value="shops">Shops / Retail Mall</option>
+            </select>
+          </div>
+          <label class="check-row">
+            <input id="basementCheck" type="checkbox" checked />
+            Include Basement Parking
+          </label>
+          <label class="check-row">
+            <input id="liftCheck" type="checkbox" checked />
+            Include Elevator / Lift Core
+          </label>
+        </div>
+      </section>
+
+      <div class="sticky-actions">
+        <button id="generateBtn" class="btn btn-primary btn-full" type="button">
+          Generate Floor Plan
+        </button>
+        <button id="saveProjectBtn" class="btn btn-full btn-sm" type="button">
+          Save Plan to Browser
+        </button>
+      </div>
+    </aside>
+
+    <!-- Center Interactive CAD Canvas -->
+    <section id="cadPane" class="pane-center" aria-label="Interactive 2D CAD Floor Plan">
+      <div id="loadingBar" class="loading-bar"></div>
+      <div class="viewport-toolbar">
+        <div id="floorTabs" class="floor-tabs"></div>
+        <div class="toolbar-controls">
+          <button id="toggleBlueprintBtn" class="btn btn-sm" type="button">Blueprint Mode</button>
+          <button id="zoomOutBtn" class="btn btn-sm" type="button" title="Zoom Out">−</button>
+          <span id="zoomReadout" class="zoom-readout">100%</span>
+          <button id="zoomInBtn" class="btn btn-sm" type="button" title="Zoom In">+</button>
+          <button id="zoomResetBtn" class="btn btn-sm" type="button">Fit</button>
+          <button id="exportSvgBtn" class="btn btn-sm" type="button">SVG</button>
+          <button id="printBtn" class="btn btn-sm" type="button">Print</button>
+        </div>
+      </div>
+
+      <div id="canvasStage" class="canvas-stage">
+        <svg id="cadSvg" class="cad-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2D architectural floor plan drawing"></svg>
+
+        <div id="roomTooltip" class="room-tooltip" aria-live="polite">
+          <div id="ttTitle" class="tt-title">Room</div>
+          <div id="ttDim" class="tt-dim">12'-0" × 14'-0"</div>
+          <div id="ttAreas" class="tt-areas"></div>
+        </div>
+
+        <div class="layers-bar" aria-label="CAD Layer Visibility">
+          <button class="layer-chip on" data-layer="walls" type="button">Walls</button>
+          <button class="layer-chip on" data-layer="doors" type="button">Doors</button>
+          <button class="layer-chip on" data-layer="windows" type="button">Windows</button>
+          <button class="layer-chip on" data-layer="stairs" type="button">Stairs/Lift</button>
+          <button class="layer-chip on" data-layer="furniture" type="button">Furniture</button>
+          <button class="layer-chip on" data-layer="setbacks" type="button">Setbacks</button>
+          <button class="layer-chip on" data-layer="dimensions" type="button">Dims</button>
+          <button class="layer-chip on" data-layer="columns" type="button">Columns</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Inspector Rail -->
+    <aside id="inspectorPane" class="pane-right" aria-label="Feasibility and Room Schedule">
+      <section class="pane-section">
+        <div class="section-header">
+          <h2 class="section-title">Feasibility &amp; Bylaws</h2>
+        </div>
+        <div id="statusCard" class="status-card compliant">
+          <span id="statusText">Geometry Valid</span>
+          <span id="authorityShort" style="font-size:10.5px;opacity:.85">LDA</span>
+        </div>
+        <div id="warningsBox"></div>
+        <div class="kpi-grid" style="margin-top:10px">
+          <div class="kpi">
+            <div id="kpiPlotVal" class="kpi-val">1,125</div>
+            <div id="kpiPlotSub" class="kpi-sub">5.00 Marla</div>
+            <div class="kpi-lbl">Plot Area</div>
+          </div>
+          <div class="kpi">
+            <div id="kpiGroundVal" class="kpi-val">—</div>
+            <div id="kpiGroundSub" class="kpi-sub">—</div>
+            <div class="kpi-lbl">Ground Covered</div>
+          </div>
+          <div class="kpi">
+            <div id="kpiTotalVal" class="kpi-val">—</div>
+            <div id="kpiTotalSub" class="kpi-sub">—</div>
+            <div class="kpi-lbl">Total Covered</div>
+          </div>
+          <div class="kpi">
+            <div id="kpiOpenVal" class="kpi-val">—</div>
+            <div id="kpiOpenSub" class="kpi-sub">—</div>
+            <div class="kpi-lbl">Open / Lawn</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane-section">
+        <div class="section-header">
+          <h2 class="section-title">Compliance Checks</h2>
+        </div>
+        <div id="bylawChecks" class="bylaw-list"></div>
+        <div id="setbacksGrid" class="setbacks-grid"></div>
+        <p id="bylawDisclaimer" class="disclaimer"></p>
+      </section>
+
+      <section class="pane-section">
+        <div class="section-header">
+          <h2 class="section-title">Active Floor Schedule</h2>
+        </div>
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th>Space</th>
+              <th style="text-align:right">Size</th>
+              <th id="scheduleUnitHead" style="text-align:right">sq ft</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </section>
+
+      <section class="pane-section">
+        <div class="section-header">
+          <h2 class="section-title">AutoCAD .DXF Export</h2>
+        </div>
+        <div class="field">
+          <label for="dxfScopeSelect">Export Scope</label>
+          <select id="dxfScopeSelect">
+            <option value="all">All Floors (Sheet Layout)</option>
+            <option value="current">Active Floor Only</option>
+          </select>
+        </div>
+        <label class="check-row"><input id="dxfFurnCheck" type="checkbox" checked /> Include Furniture Layer</label>
+        <label class="check-row"><input id="dxfDimCheck" type="checkbox" checked /> Include Dimension Lines</label>
+        <label class="check-row"><input id="dxfSetbackCheck" type="checkbox" checked /> Include Dashed Setbacks</label>
+        <button id="exportDxfSideBtn" class="btn btn-primary btn-full" style="margin-top:10px" type="button">
+          Download AutoCAD .DXF
+        </button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Guided AI Q&A Modal -->
+  <div id="interviewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="interviewTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="interviewTitle" class="modal-title">Guided AI Requirement Interview</h3>
+        <button class="btn btn-ghost btn-sm" data-close="interviewModal" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;color:var(--ink-secondary);font-size:12px">Sawalon ka jawab dein (Roman Urdu / English) — backend khud requirements complete karke map bana dega.</p>
+        <div id="interviewQuestionBox" style="padding:12px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:600"></div>
+        <div id="interviewInputArea" class="field"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button id="interviewResetBtn" class="btn btn-sm" type="button">Restart</button>
+          <button id="interviewNextBtn" class="btn btn-primary btn-sm" type="button">Next Question</button>
+        </div>
+        <div id="interviewSummary" style="font-family:var(--font-mono);font-size:11px;color:var(--ink-secondary)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Plans Modal -->
+  <div id="savedModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="savedTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="savedTitle" class="modal-title">Saved Plans</h3>
+        <button class="btn btn-ghost btn-sm" data-close="savedModal" type="button">Close</button>
+      </div>
+      <div id="savedList" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- AutoCAD Guide Modal -->
+  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="guideTitle" class="modal-title">AutoCAD Connection Guide</h3>
+        <button class="btn btn-ghost btn-sm" data-close="guideModal" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-step">
+          <h4>1. Direct .DXF Export (Ready Now)</h4>
+          <p>Click <strong>Export .DXF</strong> to download an AutoCAD R12 ASCII DXF file with separated layers: <code>PLOT_BOUNDARY</code>, <code>SETBACKS</code> (dashed), <code>WALLS</code> (double-line), <code>COLUMNS</code>, <code>DOORS</code> (with swing arcs), <code>WINDOWS</code>, <code>STAIRS</code>, <code>FURNITURE</code>, <code>DIMENSIONS</code>, <code>TEXT</code>, and <code>TITLE_BLOCK</code>. Open directly in AutoCAD, LibreCAD, QCAD, or Autodesk Viewer.</p>
+        </div>
+        <div class="guide-step">
+          <h4>2. Cloud AutoCAD (.DWG via Autodesk APS)</h4>
+          <p>To convert or process native <code>.dwg</code> files automatically in the cloud for SaaS subscribers, connect the <code>POST /project/export/dxf</code> output to Autodesk Platform Services (Design Automation API) or ODA File Converter on your server.</p>
+        </div>
+        <div class="guide-step">
+          <h4>3. AutoCAD Desktop Plugin API</h4>
+          <p>Any AutoCAD .NET / AutoLISP plugin can call <code>POST /project/generate</code> directly to fetch structured room, wall, door, window, and stair coordinates in feet and draw live inside an open AutoCAD workspace.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
