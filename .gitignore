@@ -1,0 +1,22 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Generated CAD outputs
+*.dxf
+*.dwg
+*.pdf
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
