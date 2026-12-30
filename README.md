@@ -32,16 +32,26 @@ uvicorn main:app --reload --port 8000
 
 Open `http://localhost:8000` in your browser.
 
-## Free Hosting (Render.com — No Credit Card)
+## Free Hosting (No Credit Card Required)
 
-This repo includes [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile) for zero-cost hosting:
+### Option 1: Vercel Hobby (Recommended — Fastest, No Card)
+
+This repo includes root [`app.py`](app.py) and lightweight [`requirements.txt`](requirements.txt) for Vercel's native FastAPI runtime:
+
+1. Go to [vercel.com](https://vercel.com) and sign in with **GitHub**.
+2. Click **Add New → Project** and import **`happyengineer-crypto/AI-Building-Planner`**.
+3. Keep all defaults (Vercel auto-detects **FastAPI**) and click **Deploy**.
+4. You get a live HTTPS link (`https://ai-building-planner.vercel.app`) that auto-updates on every push to `main`.
+
+### Option 2: Render.com Blueprint / Docker
+
+This repo also includes [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile):
 
 1. Go to [render.com](https://render.com) and sign in with **GitHub**.
 2. Click **New + → Blueprint** and select **`happyengineer-crypto/AI-Building-Planner`**.
-3. Click **Apply** — Render installs `backend/requirements.txt`, starts FastAPI + the frontend on the **Free** plan, and gives you a live HTTPS URL (`https://ai-building-planner.onrender.com`).
-4. Future pushes to `main` auto-deploy automatically.
+3. Click **Apply** — Render installs `backend/requirements.txt` and gives you a live HTTPS URL.
 
-*(Note: Free Render services sleep after 15 min idle and wake in ~50s on the first visit. For a permanent free database later, pair it with **Supabase** or **Neon** free Postgres.)*
+*(For a permanent free database later, pair with **Supabase** or **Neon** free Postgres.)*
 
 ## Run Tests
 
