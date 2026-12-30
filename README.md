@@ -32,6 +32,17 @@ uvicorn main:app --reload --port 8000
 
 Open `http://localhost:8000` in your browser.
 
+## Free Hosting (Render.com — No Credit Card)
+
+This repo includes [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile) for zero-cost hosting:
+
+1. Go to [render.com](https://render.com) and sign in with **GitHub**.
+2. Click **New + → Blueprint** and select **`happyengineer-crypto/AI-Building-Planner`**.
+3. Click **Apply** — Render installs `backend/requirements.txt`, starts FastAPI + the frontend on the **Free** plan, and gives you a live HTTPS URL (`https://ai-building-planner.onrender.com`).
+4. Future pushes to `main` auto-deploy automatically.
+
+*(Note: Free Render services sleep after 15 min idle and wake in ~50s on the first visit. For a permanent free database later, pair it with **Supabase** or **Neon** free Postgres.)*
+
 ## Run Tests
 
 ```bash
